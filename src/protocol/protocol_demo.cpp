@@ -2,79 +2,46 @@
 
 #include "protocol/message.hpp"
 #include "protocol/message_serializer.hpp"
-
-
-
-void testDeserialization(const std::string& input) {
-	try {
-		auto message = protocol::deserializeMessage(input);
-
-		std::cout << "approved!\n";
-	}
-	catch (const protocol::DeserializationError& error) {
-		std::cout << "Message rejected: " << error.what() << '\n';
-	}
-}
-
-
-
-bool sameMessage(
-	const protocol::Message& first,
-	const protocol::Message& second
-) 
-{
-	return 
-		first.version == second.version &&
-		first.message_id == second.message_id &&
-		first.timestamp == second.timestamp &&
-		first.type == second.type &&
-		first.sender == second.sender &&
-		first.recipient == second.recipient &&
-		first.text == second.text;
-}
-
+#include "protocol/frame_codec.hpp"
 
 
 int main()
 {
-	protocol::Message message;
+	std::string payload = "hello";
+	auto frame = protocol::encodeFrame(payload);
 
-	message.message_id = 42;
-	message.timestamp = 500000;
+	std::cout << "payload size: " << payload.size() << '\n';
+	std::cout << "frame size: "   << frame.size()   << '\n';
 
-	message.sender = "ruslan";
-	message.recipient = "alex";
-	message.text = "killme";
+	payload = "привет!";
+	frame = protocol::encodeFrame(payload);
 
-	const auto jsonData = protocol::serializeMessage(message);
+	std::cout << "payload size: " << payload.size() << '\n';
+	std::cout << "frame size: " << frame.size() << '\n';
 
-	try {
-		const protocol::Message decoded =
-			protocol::deserializeMessage(jsonData);
 
-		std::cout << "Sender: " << decoded.sender << '\n';
+	payload = "んにちは";
+	frame = protocol::encodeFrame(payload);
 
-		std::cout << "Recepient: " << decoded.recipient << '\n';
+	std::cout << "payload size: " << payload.size() << '\n';
+	std::cout << "frame size: " << frame.size() << '\n';
 
-		std::cout << "Text: " << decoded.text << '\n';
-
-		std::cout << std::boolalpha << sameMessage(message, decoded);
-	}
-	catch (const protocol::DeserializationError& error) {
-		std::cerr << "Deserialization error: " << error.what() << '\n';
-	}
-
-	std::string input1 = "{\"version\": 1,\"message_id\" : 42,\"timestamp\" : 500000,\"type\" : \"chat.message\",\"sender\" : \"ruslan\",\"recipient\" : \"alex\",\"text\" : \"Привет!\"}";
-	std::string input2 = "{\"sender\": \"ruslan\"";
-	std::string input3 = "{\"version\": 1,\"message_id\" : 42,\"timestamp\" : 500000,\"type\" : \"chat.message\",\"sender\" : 12345,\"recipient\" : \"alex\",\"text\" : \"Привет!\"}";
-	std::string input4 = "{\"version\": 1,\"message_id\" : 42,\"timestamp\" : 500000,\"type\" : \"chat.message\",\"sender\" : \"ruslan\",\"recipient\" : \"alex\"}";
-	std::string input5 = "{\"version\": 2, \"message_id\" : 42, \"timestamp\" : 500000, \"type\" : \"chat.message\", \"sender\" : \"ruslan\", \"recipient\" : \"alex\", \"text\" : \"Привет!\"}";
-
-	testDeserialization(input1);
-	testDeserialization(input2);
-	testDeserialization(input3);
-	testDeserialization(input4);
-	testDeserialization(input5);
 	
+	protocol::Message message;
+	message.sender = "rarara";
+	message.recipient = "rarara";
+	message.text = "testing";
+	std::string jsonData = protocol::serializeMessage(message);
+	std::vector<std::uint8_t> messageFrame = protocol::encodeFrame(jsonData);
+
+	for (size_t i = 0; i < 40; i++)
+	{
+		std::cout << messageFrame[i];
+	}
+
+	bool s = messageFrame.size() == jsonData.size() + 4;
+
+	std::cout << '\n' << s;
+
 	return 0;
 }

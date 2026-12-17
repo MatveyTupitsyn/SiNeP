@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.14...4.0)
+cmake_minimum_required(VERSION 3.20...4.0)
 project(protocol_demo LANGUAGES CXX)
 include(FetchContent)
 
@@ -18,6 +18,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 
 add_library(messenger_protocol
 	src/protocol/message_serializer.cpp
+	src/protocol/frame_codec.cpp
 )
 
 target_include_directories(messenger_protocol PUBLIC
@@ -36,11 +37,7 @@ target_link_libraries(protocol_demo PRIVATE
 	messenger_protocol
 )
 
-target_include_directories(protocol_demo PRIVATE
-	${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-
-target_compile_features(protocol_demo PRIVATE
-	cxx_std_17
+target_compile_features(messenger_protocol PUBLIC
+	cxx_std_20
 )
 
