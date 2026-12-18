@@ -5,12 +5,28 @@
 #include <vector>
 #include <string_view>
 
+
+inline constexpr std::size_t FRAME_HEADER_SIZE = sizeof(std::uint32_t);
+
+
 namespace protocol {
-	/// Исключение, выбрасываемое при ошибках кодирования или декодирования кадра.
+	/// Исключение, выбрасываемое при ошибках кодирования или декодирования кадра.	
 	class FrameError : public std::runtime_error {
 	public:
 		using std::runtime_error::runtime_error;
 	};
+
+	
+	class FrameDecoder {
+	public:
+		std::vector<std::string> feed(std::string_view bytes);
+
+		void reset() noexcept;
+
+	private:
+		std::vector<std::uint8_t> buffer_;
+	};
+
 
 	std::vector<std::uint8_t> encodeFrame(std::string_view payload);
 }

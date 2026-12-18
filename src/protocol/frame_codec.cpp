@@ -1,3 +1,6 @@
+#include <utility>
+#include <cstddef>
+
 #include "protocol/frame_codec.hpp"
 
 
@@ -5,6 +8,51 @@ namespace protocol {
 	namespace {
 		inline constexpr std::uint32_t MAX_FRAME_SIZE = 1024 * 1024;
 	}
+
+
+
+	std::vector<std::string> FrameDecoder::feed(std::string_view bytes) {
+		for (unsigned char byte : bytes) 
+			buffer_.push_back(byte);
+
+		std::vector<std::string> messages;
+
+		while (buffer_.size() >= FRAME_HEADER_SIZE)
+		{
+			const std::uint32_t payloadSize = 
+				static_cast<std::uint32_t>(buffer_[0]) << 24 |
+				static_cast<std::uint32_t>(buffer_[1]) << 16 |
+				static_cast<std::uint32_t>(buffer_[2]) << 8  |
+				static_cast<std::uint32_t>(buffer_[3]);
+
+			if (payloadSize == 0)
+				throw FrameError("Frame is empty");
+
+			if (payloadSize > MAX_FRAME_SIZE)
+				throw FrameError("Frame is too large");
+
+			const std::size_t fullFrameSize = FRAME_HEADER_SIZE + payloadSize;
+
+			if (buffer_.size() < fullFrameSize)
+				break;
+
+			const char* payloadData = reinterpret_cast<const char*>(buffer_.data() + FRAME_HEADER_SIZE);
+			std::string payload(payloadData, payloadSize);
+
+			messages.push_back(std::move(payload));
+
+			buffer_.erase(buffer_.begin(), buffer_.begin() + static_cast<std::ptrdiff_t>(fullFrameSize));
+		}
+
+		return messages;
+	}
+	
+
+
+	void FrameDecoder::reset() noexcept {
+		buffer_.clear();
+	}
+
 
 
 	std::vector<std::uint8_t> encodeFrame(std::string_view payload) {
@@ -24,7 +72,7 @@ namespace protocol {
 		frame.push_back(static_cast<std::uint8_t>((payloadSize >> 8)  & 0xFF));
 		frame.push_back(static_cast<std::uint8_t>((payloadSize)       & 0xFF));
 
-		for (const char& symbol : payload) {
+		for (char symbol : payload) {
 			const auto byte = static_cast<unsigned char>(symbol);
 			frame.push_back(static_cast<std::uint8_t>(byte));
 		}
