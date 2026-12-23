@@ -5,19 +5,18 @@
 
 
 namespace protocol {
-	namespace {
-		inline constexpr std::uint32_t MAX_FRAME_SIZE = 1024 * 1024;
-	}
 
 
 
 	std::vector<std::string> FrameDecoder::feed(std::string_view bytes) {
-		for (unsigned char byte : bytes) 
-			buffer_.push_back(byte);
+		for (char symbol : bytes) {
+			const auto byte = static_cast<unsigned char>(symbol);
+			buffer_.push_back(static_cast<std::uint8_t>(byte));
+		}
 
 		std::vector<std::string> messages;
 
-		while (buffer_.size() >= FRAME_HEADER_SIZE)
+		while (buffer_.size() >= protocol::FRAME_HEADER_SIZE)
 		{
 			const std::uint32_t payloadSize = 
 				static_cast<std::uint32_t>(buffer_[0]) << 24 |
@@ -31,12 +30,12 @@ namespace protocol {
 			if (payloadSize > MAX_FRAME_SIZE)
 				throw FrameError("Frame is too large");
 
-			const std::size_t fullFrameSize = FRAME_HEADER_SIZE + payloadSize;
+			const std::size_t fullFrameSize = protocol::FRAME_HEADER_SIZE + payloadSize;
 
 			if (buffer_.size() < fullFrameSize)
 				break;
 
-			const char* payloadData = reinterpret_cast<const char*>(buffer_.data() + FRAME_HEADER_SIZE);
+			const char* payloadData = reinterpret_cast<const char*>(buffer_.data() + protocol::FRAME_HEADER_SIZE);
 			std::string payload(payloadData, payloadSize);
 
 			messages.push_back(std::move(payload));
