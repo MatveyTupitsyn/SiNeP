@@ -103,8 +103,8 @@ namespace tests
     message.message_id = 123;
     message.timestamp = 123456789;
     message.type = "chat.message";
-    message.id_sender = "Ruslan";
-    message.id_recipient = "Alex";
+    message.id_sender = 1;
+    message.id_recipient = 2;
     message.text = "Привет!";
 
     return message;
@@ -144,8 +144,8 @@ void testMessage()
   );
 
   check(
-    message.id_sender.empty() &&
-    message.id_recipient.empty() &&
+    message.id_sender == 0 &&
+    message.id_recipient == 0 &&
     message.text.empty(),
     "Строковые поля по умолчанию пустые"
   );
