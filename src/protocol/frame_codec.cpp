@@ -5,9 +5,6 @@
 
 
 namespace protocol {
-
-
-
 	std::vector<std::string> FrameDecoder::feed(std::string_view bytes) {
 		for (char symbol : bytes) {
 			const auto byte = static_cast<unsigned char>(symbol);
@@ -27,7 +24,7 @@ namespace protocol {
 			if (payloadSize == 0)
 				throw FrameError("Frame is empty");
 
-			if (payloadSize > MAX_FRAME_SIZE)
+			if (payloadSize > protocol::MAX_FRAME_SIZE)
 				throw FrameError("Frame is too large");
 
 			const std::size_t fullFrameSize = protocol::FRAME_HEADER_SIZE + payloadSize;
@@ -55,7 +52,7 @@ namespace protocol {
 
 
 	std::vector<std::uint8_t> encodeFrame(std::string_view payload) {
-		if (payload.size() > MAX_FRAME_SIZE)
+		if (payload.size() > protocol::MAX_FRAME_SIZE)
 			throw FrameError("Payload is too large");
 
 		if (payload.empty())
@@ -64,17 +61,15 @@ namespace protocol {
 		const std::uint32_t payloadSize = static_cast<std::uint32_t>(payload.size());
 
 		std::vector<std::uint8_t> frame;
-		frame.reserve(4 + payload.size());
+		frame.reserve(protocol::FRAME_HEADER_SIZE + payload.size());
 
 		frame.push_back(static_cast<std::uint8_t>((payloadSize >> 24) & 0xFF));
 		frame.push_back(static_cast<std::uint8_t>((payloadSize >> 16) & 0xFF));
 		frame.push_back(static_cast<std::uint8_t>((payloadSize >> 8)  & 0xFF));
 		frame.push_back(static_cast<std::uint8_t>((payloadSize)       & 0xFF));
 
-		for (char symbol : payload) {
-			const auto byte = static_cast<unsigned char>(symbol);
-			frame.push_back(static_cast<std::uint8_t>(byte));
-		}
+		for (char symbol : payload)
+			frame.push_back(static_cast<std::uint8_t>(symbol));
 
 		return frame;
 	}
