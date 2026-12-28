@@ -3,12 +3,16 @@
 #include "protocol/message.hpp"
 #include "protocol/message_serializer.hpp"
 #include "protocol/frame_codec.hpp"
+
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
+
+#include <limits>
 #include <windows.h>
 #include <cassert>
 #include <string>
 #include <string_view>
-#include <iomanip>
 #include <cstddef>
 
 
